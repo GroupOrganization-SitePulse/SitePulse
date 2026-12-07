@@ -1,0 +1,82 @@
+
+[project]
+name = "sitepulse"
+version = "0.1.0"
+description = "SitePulse — платформа для сбора и систематизации пользовательских отзывов о веб-сайтах. Пользователи могут оставлять комментарии и сообщать о проблемах с сайтами. Модераторы управляют каталогом сайтов и пользовательскими сообщениями."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    "asyncpg>=0.32.0",
+    "fastapi>=0.165.0",
+    "itsdangerous>=2.2.0",
+    "jinja2>=3.1.0",
+    "pydantic>=2.14.0",
+    "pydantic-settings>=2.16.0",
+    "sqlalchemy[asyncio]>=2.1.0",
+    "typer>=0.29.0",
+    "uvicorn[standard]==0.56.0",
+]
+
+[project.scripts]
+sitepulse = "sitepulse.cli:app"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.0.0",
+    "ruff>=0.9.0",
+    "ty>=0.0.1",
+]
+migrations = [
+    "alembic>=1.20.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = true
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+extend-select = [
+    "E501",
+    "I",
+    "UP",
+    "B",
+    "SIM",
+    "C4",
+    "A",
+    "ANN",
+    "RUF",
+]
+ignore = [
+    "RUF001",
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.ty.rules]
+missing-type-argument = "error"
+missing-override-decorator = "error"
+missing-direct-dependency = "error"
+unsound-assignment = "error"
+unsound-return = "error"
+unsound-yield = "error"
+disjoint-cast = "error"
+blanket-ignore-comment = "error"
+possibly-unresolved-reference = "warn"
+
+[tool.ty.analysis]
+respect-type-ignore-comments = false
+
+[tool.ty.project-manager]
+project = "uv"
