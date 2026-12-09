@@ -38,7 +38,9 @@ def _create_serializer(settings: Settings) -> URLSafeTimedSerializer:
 
 
 def _read_cookie(scope: Scope, name: str) -> str | None:
-    for header_name, header_value in scope.get("headers", []):
+    headers = cast(list[tuple[bytes, bytes]], scope.get("headers", []))
+
+    for header_name, header_value in headers:
         if header_name != b"cookie":
             continue
 
