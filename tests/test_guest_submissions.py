@@ -107,8 +107,10 @@ def test_empty_comment_is_rejected_with_422() -> None:
         create_comment(website_id, CommentRequest(content="   "), uuid.uuid4(), container),
     )
 
+    detail: Any = error.detail
+
     assert error.status_code == 422
-    assert error.detail[0]["loc"] == ["body", "content"]
+    assert detail[0]["loc"] == ["body", "content"]
 
 
 def test_too_long_comment_is_rejected_with_422() -> None:
@@ -186,8 +188,10 @@ def test_empty_complaint_is_rejected_with_422() -> None:
         ),
     )
 
+    detail: Any = error.detail
+
     assert error.status_code == 422
-    assert error.detail[0]["loc"] == ["body", "content"]
+    assert detail[0]["loc"] == ["body", "content"]
 
 
 def test_complaint_for_unknown_website_returns_404() -> None:

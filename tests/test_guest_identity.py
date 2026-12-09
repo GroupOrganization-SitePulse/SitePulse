@@ -1,8 +1,7 @@
 import asyncio
 import uuid
-from collections.abc import Awaitable, Callable
 from types import SimpleNamespace
-from typing import Any, override
+from typing import override
 
 from itsdangerous import TimestampSigner, URLSafeTimedSerializer
 from pydantic import SecretStr
@@ -12,13 +11,14 @@ from sitepulse.presentation.guest_identity import (
     GUEST_COOKIE_NAME,
     GUEST_STATE_KEY,
     GuestIdentityMiddleware,
+    Message,
+    Receive,
+    Scope,
+    Send,
 )
 
 SECRET = "test-secret-key-for-guest-cookies"
 SALT = "sitepulse.guest"
-
-type Scope = dict[str, Any]
-type Message = dict[str, Any]
 
 
 def make_settings(
@@ -53,11 +53,7 @@ def run_request(
     """Прогоняет один запрос через middleware и возвращает scope и заголовки ответа."""
     seen_scope: Scope = {}
 
-    async def inner_app(
-        scope: Scope,
-        receive: Callable[[], Awaitable[Message]],
-        send: Callable[[Message], Awaitable[None]],
-    ) -> None:
+    async def inner_app(scope: Scope, receive: Receive, send: Send) -> None:
         seen_scope.update(scope)
 
         if scope["type"] == "http":
@@ -166,7 +162,7 @@ def test_different_visitors_get_different_ids() -> None:
 def test_tampered_cookie_is_replaced() -> None:
     original = uuid.uuid4()
     token = sign(str(original))
-    tampered = token[:-1] + ("A" if token[-1] != "A" else "B")
+    tampered = ("A" if token[0] != "A" else "B") + token[1:]
 
     scope, headers = run_request(make_settings(), f"{GUEST_COOKIE_NAME}={tampered}")
 
@@ -184,7 +180,8 @@ def test_plain_uuid_without_signature_is_rejected() -> None:
 
 def test_cookie_signed_with_other_secret_is_rejected() -> None:
     original = uuid.uuid4()
-    cookie = f"{GUEST_COOKIE_NAME}={sign(str(original), secret='another-secret')}"
+    token = sign(str(original), secret="another-secret")
+    cookie = f"{GUEST_COOKIE_NAME}={token}"
 
     scope, _ = run_request(make_settings(), cookie)
 
@@ -192,7 +189,8 @@ def test_cookie_signed_with_other_secret_is_rejected() -> None:
 
 
 def test_signed_non_uuid_payload_is_rejected() -> None:
-    cookie = f"{GUEST_COOKIE_NAME}={sign('not-a-uuid')}"
+    token = sign("not-a-uuid")
+    cookie = f"{GUEST_COOKIE_NAME}={token}"
 
     scope, _ = run_request(make_settings(), cookie)
 

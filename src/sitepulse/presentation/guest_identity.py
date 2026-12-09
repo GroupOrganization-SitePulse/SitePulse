@@ -62,8 +62,15 @@ def _load_guest_id(
 
     try:
         payload = serializer.loads(token, max_age=max_age)
-        return uuid.UUID(cast(str, payload))
-    except (BadSignature, ValueError, TypeError, AttributeError):
+    except BadSignature:
+        return None
+
+    if not isinstance(payload, str):
+        return None
+
+    try:
+        return uuid.UUID(payload)
+    except ValueError:
         return None
 
 
