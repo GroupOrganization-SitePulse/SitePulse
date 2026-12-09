@@ -18,5 +18,35 @@
     {% if website.description %}
         <p>{{ website.description }}</p>
     {% endif %}
+
+    <h2>Комментарии</h2>
+    {% if comments %}
+        <ul>
+            {% for comment in comments %}
+                <li>
+                    <p>{{ comment.content }}</p>
+                    <p>
+                        Автор: {{ comment.author_id }} ·
+                        <time datetime="{{ comment.created_at.isoformat() }}">
+                            {{ comment.created_at.strftime('%d.%m.%Y %H:%M %Z') }}
+                        </time>
+                    </p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Нет комментариев для отображения.</p>
+    {% endif %}
+
+    {% if previous_offset is not none or next_offset is not none %}
+        <nav aria-label="Страницы комментариев">
+            {% if previous_offset is not none %}
+                <a href="?limit={{ limit }}&amp;offset={{ previous_offset }}">Назад</a>
+            {% endif %}
+            {% if next_offset is not none %}
+                <a href="?limit={{ limit }}&amp;offset={{ next_offset }}">Далее</a>
+            {% endif %}
+        </nav>
+    {% endif %}
 </body>
 </html>
