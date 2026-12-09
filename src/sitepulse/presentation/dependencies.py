@@ -1,5 +1,6 @@
 from collections.abc import AsyncGenerator
 from typing import Annotated, cast
+from uuid import UUID
 
 from fastapi import Depends, Request
 
@@ -7,6 +8,7 @@ from sitepulse.composition import ServicesContainer
 from sitepulse.core.config import ServicesMode, Settings
 from sitepulse.core.interfaces.services import IServicesContainer
 from sitepulse.infrastructure.database.session import AsyncDatabaseSessionManager
+from sitepulse.presentation.guest_identity import GUEST_STATE_KEY
 
 
 async def get_services_container(
@@ -35,3 +37,16 @@ ServicesContainerDep = Annotated[
     IServicesContainer,
     Depends(get_services_container),
 ]
+
+
+def get_guest_id(request: Request) -> UUID:
+    """UUID анонимного посетителя; его выставляет ``GuestIdentityMiddleware``."""
+    guest_id = request.scope.get("state", {}).get(GUEST_STATE_KEY)
+
+    if guest_id is None:
+        raise RuntimeError("GuestIdentityMiddleware не подключено к приложению.")
+
+    return cast(UUID, guest_id)
+
+
+GuestIdDep = Annotated[UUID, Depends(get_guest_id)]
