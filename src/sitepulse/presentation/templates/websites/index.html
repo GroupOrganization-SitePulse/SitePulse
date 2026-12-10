@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#171b20">
+    <title>SitePulse — мониторинг сайтов</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --page: #171b20;
+            --surface: #1e242b;
+            --surface-raised: #242c34;
+            --border: #343e48;
+            --border-soft: #2b343d;
+            --text: #e5e9ed;
+            --muted: #9aa6b2;
+            --subtle: #74818d;
+            --accent: #82aeb7;
+            --accent-hover: #a4c6cd;
+            --focus: #c0dce1;
+            --radius: 8px;
+            --content-width: 1160px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { min-width: 320px; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--page);
+            color: var(--text);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+                BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 14px;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: inherit; }
+
+        .topbar {
+            min-height: 62px;
+            border-bottom: 1px solid var(--border-soft);
+            background: #1b2026;
+        }
+
+        .topbar-inner,
+        .page {
+            width: min(var(--content-width), calc(100% - 48px));
+            margin-inline: auto;
+        }
+
+        .topbar-inner {
+            min-height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 650;
+            letter-spacing: -.025em;
+        }
+
+        .brand-mark {
+            width: 27px;
+            height: 27px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #53656c;
+            border-radius: 6px;
+            color: var(--accent-hover);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .topbar-caption {
+            color: var(--subtle);
+            font-size: 12px;
+        }
+
+        .page { padding-block: 42px 64px; }
+
+        .page-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .eyebrow {
+            margin: 0 0 7px;
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .105em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(25px, 3vw, 32px);
+            line-height: 1.2;
+            font-weight: 620;
+            letter-spacing: -.04em;
+        }
+
+        .page-description {
+            max-width: 570px;
+            margin: 9px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .page-meta {
+            flex: 0 0 auto;
+            padding: 8px 11px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--muted);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 25px 0 13px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 650;
+            letter-spacing: .01em;
+        }
+
+        .section-note {
+            color: var(--subtle);
+            font-size: 12px;
+        }
+
+        .website-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .website-card {
+            min-width: 0;
+            min-height: 190px;
+            display: flex;
+            flex-direction: column;
+            padding: 17px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface);
+            transition: border-color .15s ease, background-color .15s ease;
+        }
+
+        .website-card:hover {
+            border-color: #53636e;
+            background: var(--surface-raised);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+        }
+
+        .site-icon {
+            width: 34px;
+            height: 34px;
+            flex: 0 0 34px;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #192027;
+            color: var(--accent-hover);
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .site-icon img {
+            width: 18px;
+            height: 18px;
+            object-fit: contain;
+        }
+
+        .card-title-wrap { min-width: 0; }
+
+        .website-card h3 {
+            overflow-wrap: anywhere;
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.35;
+            font-weight: 630;
+            letter-spacing: -.015em;
+        }
+
+        .website-name {
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .website-name:hover { color: var(--accent-hover); }
+
+        .site-url {
+            display: block;
+            overflow: hidden;
+            max-width: 100%;
+            margin-top: 4px;
+            color: var(--accent);
+            font-size: 12px;
+            text-decoration: none;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .site-url:hover {
+            color: var(--accent-hover);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .description {
+            display: -webkit-box;
+            overflow: hidden;
+            margin: 17px 0 15px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.55;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+        }
+
+        .description-empty {
+            margin: 17px 0 15px;
+            color: var(--subtle);
+            font-size: 13px;
+            font-style: italic;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: auto;
+            padding-top: 11px;
+            border-top: 1px solid var(--border-soft);
+        }
+
+        .object-id {
+            color: var(--subtle);
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .details-link {
+            color: var(--accent-hover);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .details-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+        .empty-state {
+            padding: 48px 24px;
+            border: 1px dashed #46515b;
+            border-radius: var(--radius);
+            background: #1b2127;
+            text-align: center;
+        }
+
+        .empty-mark {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 13px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 18px;
+        }
+
+        .empty-state h2 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 620;
+        }
+
+        .empty-state p {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .pagination-range {
+            color: var(--muted);
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pagination-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .page-link {
+            display: inline-flex;
+            min-height: 34px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 11px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            background: var(--surface);
+            font-size: 12px;
+            text-decoration: none;
+            transition: border-color .15s ease, background-color .15s ease;
+        }
+
+        .page-link:hover {
+            border-color: #60717c;
+            background: var(--surface-raised);
+        }
+
+        a:focus-visible {
+            outline: 2px solid var(--focus);
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 900px) {
+            .website-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 620px) {
+            .topbar-inner, .page { width: min(100% - 32px, var(--content-width)); }
+            .page { padding-top: 30px; }
+            .page-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
+            .website-list { grid-template-columns: minmax(0, 1fr); }
+            .website-card { min-height: 170px; }
+            .pagination { align-items: flex-start; flex-direction: column; }
+            .pagination-actions { width: 100%; }
+            .page-link { flex: 1; }
+            .topbar-caption { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="{{ request.url_for('website_list') }}" aria-label="SitePulse — главная">
+                <span class="brand-mark" aria-hidden="true">S</span>
+                <span>SitePulse</span>
+            </a>
+            <span class="topbar-caption">Система мониторинга веб-ресурсов</span>
+        </div>
+    </div>
+
+    <main class="page">
+        <header class="page-heading">
+            <div>
+                <p class="eyebrow">Рабочая область</p>
+                <h1>Мониторинг сайтов</h1>
+                <p class="page-description">
+                    Реестр веб-ресурсов, добавленных для наблюдения и контроля доступности.
+                </p>
+            </div>
+            <div class="page-meta">
+                На странице: <strong>{{ websites|length }}</strong>
+            </div>
+        </header>
+
+        <div class="section-heading">
+            <h2>Подключённые ресурсы</h2>
+            <span class="section-note">Список веб-сайтов</span>
+        </div>
+
+        {% if websites %}
+            <section class="website-list" aria-label="Список сайтов">
+                {% for website in websites %}
+                    <article class="website-card">
+                        <div class="card-top">
+                            <div class="site-icon" aria-hidden="true">
+                                {% if website.favicon_url %}
+                                    <img src="{{ website.favicon_url }}" alt=""
+                                         loading="lazy"
+                                         onerror="this.remove(); this.parentElement.textContent='{{ website.name[:1]|e }}';">
+                                {% else %}
+                                    {{ website.name[:1] }}
+                                {% endif %}
+                            </div>
+                            <div class="card-title-wrap">
+                                <h3>
+                                    <a class="website-name" href="/websites/{{ website.id }}">
+                                        {{ website.name }}
+                                    </a>
+                                </h3>
+                                <a class="site-url" href="{{ website.url }}"
+                                   target="_blank" rel="noopener noreferrer">
+                                    {{ website.url }}
+                                </a>
+                            </div>
+                        </div>
+
+                        {% if website.description %}
+                            <p class="description">{{ website.description }}</p>
+                        {% else %}
+                            <p class="description-empty">Описание не добавлено.</p>
+                        {% endif %}
+
+                        <div class="card-footer">
+                            <span class="object-id">ID&nbsp;#{{ website.id }}</span>
+                            <a class="details-link" href="/websites/{{ website.id }}">
+                                Открыть объект <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </section>
+        {% else %}
+            <section class="empty-state" aria-label="Нет добавленных сайтов">
+                <div class="empty-mark" aria-hidden="true">—</div>
+                <h2>Список пока пуст</h2>
+                <p>Добавленные веб-ресурсы появятся здесь.</p>
+            </section>
+        {% endif %}
+
+        {% if has_previous_page or has_next_page %}
+            <nav class="pagination" aria-label="Пагинация">
+                {% if websites %}
+                    <span class="pagination-range">
+                        Показаны сайты {{ first_item }}–{{ last_item }}
+                    </span>
+                {% else %}
+                    <span class="pagination-range"></span>
+                {% endif %}
+
+                <div class="pagination-actions">
+                    {% if has_previous_page %}
+                        <a class="page-link" href="{{ previous_page_url }}">
+                            ← Предыдущая
+                        </a>
+                    {% endif %}
+                    {% if has_next_page %}
+                        <a class="page-link" href="{{ next_page_url }}">
+                            Следующая →
+                        </a>
+                    {% endif %}
+                </div>
+            </nav>
+        {% endif %}
+    </main>
+</body>
+</html>
