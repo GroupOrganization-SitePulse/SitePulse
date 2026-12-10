@@ -1,17 +1,17 @@
 from typing import Annotated
 
 import typer
-from pydantic import ValidationError
 
 from sitepulse.cli.context import run_with_services
+from sitepulse.cli.error_handlers import handle_errors
 from sitepulse.core.interfaces.services import IServicesContainer
-from sitepulse.modules.websites.exceptions import WebsiteAlreadyExistsError
 from sitepulse.modules.websites.schemas import WebsiteDTO, WebsiteUpdate
 
 app = typer.Typer()
 
 
 @app.command()
+@handle_errors
 def update(
     website_id: Annotated[int, typer.Argument(help="ID сайта")],
     name: Annotated[str | None, typer.Option("--name", "-n", help="Новое имя")] = None,
@@ -31,19 +31,12 @@ def update(
         typer.echo("Не указаны поля для обновления.", err=True)
         raise typer.Exit(1)
 
-    try:
-        data = WebsiteUpdate.model_validate(payload)
-    except ValidationError as error:
-        raise typer.BadParameter(str(error)) from error
+    data = WebsiteUpdate.model_validate(payload)
 
     async def update(services: IServicesContainer) -> WebsiteDTO | None:
         return await services.websites.update(website_id=website_id, data=data)
 
-    try:
-        website = run_with_services(update)
-    except WebsiteAlreadyExistsError:
-        typer.echo("Сайт с таким адресом уже существует.", err=True)
-        raise typer.Exit(1) from None
+    website = run_with_services(update)
 
     if website is None:
         typer.echo(f"Сайт с ID {website_id} не найден.", err=True)
