@@ -1,34 +1,28 @@
-"""CLI-команда для удаления сайта."""
-
-import asyncio
+from typing import Annotated
 
 import typer
-from rich.console import Console
 
+from sitepulse.cli.context import run_with_services
 from sitepulse.core.interfaces.services import IServicesContainer
 
-# from sitepulse.exceptions import WebsiteNotFoundError
-
-app = typer.Typer(help="Удаление сайта по ID.")
-console = Console()
+app = typer.Typer()
 
 
 @app.command()
 def delete_site(
-    service_container: IServicesContainer,
-    website_id: int = typer.Argument(..., help="ID сайта"),
-    force: bool = typer.Option(False, "--force", "-f", help="Удалить без подтверждения"),
+    website_id: Annotated[int, typer.Argument(help="ID сайта")],
+    force: Annotated[bool, typer.Option("--force", "-f", help="Удалить без подтверждения")] = False,
 ) -> None:
-    """Удалить сайт по его ID."""
+    """Удалить сайт по ID."""
+    if not force and not typer.confirm(f"Удалить сайт {website_id}?"):
+        typer.echo("Удаление отменено.")
+        return
 
-    if not force:
-        confirm = typer.confirm(f"Ты точно хочешь удалить сайт {website_id}?")
-        if not confirm:
-            console.print("[yellow]Отменено.[/yellow]")
-            raise typer.Exit()
+    async def delete(services: IServicesContainer) -> bool:
+        return await services.websites.delete(website_id)
 
-    if asyncio.run(service_container.websites.delete(website_id)):
-        console.print(f"[green]✅ Сайт {website_id} удалён.[/green]")
-    else:
-        console.print(f"[red]❌ Сайт с ID {website_id} не найден.[/red]")
-        raise typer.Exit(code=1)
+    if not run_with_services(delete):
+        typer.echo(f"Сайт с ID {website_id} не найден.", err=True)
+        raise typer.Exit(1)
+
+    typer.echo(f"Сайт {website_id} удалён.")
