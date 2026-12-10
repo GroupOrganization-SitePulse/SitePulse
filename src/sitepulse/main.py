@@ -6,6 +6,8 @@ from fastapi import FastAPI
 from sitepulse.composition import MockServicesContainer
 from sitepulse.core.config import ServicesMode, load_settings
 from sitepulse.infrastructure.database.session import AsyncDatabaseSessionManager
+from sitepulse.presentation.guest_identity import GuestIdentityMiddleware
+from sitepulse.presentation.routers import comments_router, complaints_router
 from sitepulse.presentation.websites import router as websites_router
 
 
@@ -44,4 +46,7 @@ async def lifespan(application: FastAPI) -> AsyncGenerator[None]:
 
 
 app = FastAPI(lifespan=lifespan)
+app.add_middleware(GuestIdentityMiddleware)
+app.include_router(comments_router)
+app.include_router(complaints_router)
 app.include_router(websites_router)
