@@ -12,7 +12,7 @@ app = typer.Typer()
 
 
 @app.command()
-def add_site(
+def add(
     name: Annotated[str, typer.Option("--name", "-n", help="Название сайта")],
     url: Annotated[str, typer.Option("--url", "-u", help="Адрес сайта")],
     description: Annotated[str | None, typer.Option("--description", "-d")] = None,
