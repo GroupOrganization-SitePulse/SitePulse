@@ -3,12 +3,14 @@ from typing import Annotated
 import typer
 
 from sitepulse.cli.context import run_with_services
+from sitepulse.cli.error_handlers import handle_errors
 from sitepulse.core.interfaces.services import IServicesContainer
 
 app = typer.Typer()
 
 
 @app.command()
+@handle_errors
 def delete(
     website_id: Annotated[int, typer.Argument(help="ID сайта")],
     force: Annotated[bool, typer.Option("--force", "-f", help="Удалить без подтверждения")] = False,
