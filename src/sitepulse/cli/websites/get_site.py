@@ -10,7 +10,7 @@ app = typer.Typer()
 
 
 @app.command()
-def get_site(website_id: Annotated[int, typer.Argument(help="ID сайта")]) -> None:
+def get(website_id: Annotated[int, typer.Argument(help="ID сайта")]) -> None:
     """Показать сайт по ID."""
 
     async def fetch(services: IServicesContainer) -> WebsiteDTO | None:

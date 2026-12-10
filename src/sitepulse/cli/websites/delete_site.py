@@ -9,7 +9,7 @@ app = typer.Typer()
 
 
 @app.command()
-def delete_site(
+def delete(
     website_id: Annotated[int, typer.Argument(help="ID сайта")],
     force: Annotated[bool, typer.Option("--force", "-f", help="Удалить без подтверждения")] = False,
 ) -> None:
