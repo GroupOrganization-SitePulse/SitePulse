@@ -2,6 +2,8 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from typing import override
 
+from pydantic import AnyHttpUrl
+
 from sitepulse.modules.websites.exceptions import WebsiteAlreadyExistsError
 from sitepulse.modules.websites.interfaces.service import IWebsitesService
 from sitepulse.modules.websites.schemas import WebsiteCreate, WebsiteDTO, WebsiteUpdate
@@ -15,6 +17,20 @@ class MockWebsitesService(IWebsitesService):
         self._websites: dict[int, WebsiteDTO] = {}
         self._next_id = 1
         self._on_delete = on_delete
+
+        # === Тестовые данные (удали потом) ===
+        now = datetime.now(UTC)
+        self._websites[1] = WebsiteDTO(
+            id=1,
+            name="Тестовый сайт",
+            url=AnyHttpUrl("https://example.com"),
+            description="Описание для проверки страницы",
+            favicon_url=None,
+            created_at=now,
+            updated_at=now,
+        )
+        self._next_id = 2
+        # =====================================
 
     @override
     async def create(self, data: WebsiteCreate) -> WebsiteDTO:
