@@ -4,6 +4,8 @@ from functools import wraps
 import typer
 from pydantic import ValidationError
 
+from sitepulse.modules.websites.exceptions import WebsiteAlreadyExistsError
+
 
 def print_error(message: str) -> None:
     """Выводит сообщение об ошибке красным цветом."""
@@ -20,23 +22,13 @@ def handle_errors[**P, T](
     @wraps(func)
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> T:
         try:
-            result = func(*args, **kwargs)
-            return result  # <--- ВОТ ЭТО ИСПРАВЛЯЕТ ОШИБКУ ТИПОВ
+            return func(*args, **kwargs)
 
-        except ValidationError as e:
-            print_error("Некорректные введенные данные.")
-            for error in e.errors():
-                field = error["loc"][0] if error["loc"] else "поле"
-                msg = error["msg"]
-                typer.secho(f"  - {field}: {msg}", fg=typer.colors.YELLOW)
-            raise typer.Exit(code=1) from e
+        except ValidationError as error:
+            raise typer.BadParameter(str(error)) from error
 
-        except (LookupError, ValueError) as e:
-            print_error(str(e) if str(e) else "Запись не найдена.")
-            raise typer.Exit(code=1) from e
-
-        except Exception:  # noqa: BLE001
-            print_error("Внутренняя ошибка приложения. Попробуйте позже.")
+        except WebsiteAlreadyExistsError:
+            typer.echo("Сайт с таким адресом уже существует", err=True)
             raise typer.Exit(code=1) from None
 
     return wrapper
