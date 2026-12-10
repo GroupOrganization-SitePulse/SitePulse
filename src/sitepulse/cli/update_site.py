@@ -1,51 +1,52 @@
-"""CLI-команда для редактирования сайта."""
-
-import asyncio
+from typing import Annotated
 
 import typer
-from rich.console import Console
+from pydantic import ValidationError
 
+from sitepulse.cli.context import run_with_services
 from sitepulse.core.interfaces.services import IServicesContainer
-from sitepulse.modules.websites.schemas import WebsiteUpdate
+from sitepulse.modules.websites.exceptions import WebsiteAlreadyExistsError
+from sitepulse.modules.websites.schemas import WebsiteDTO, WebsiteUpdate
 
-# Импорты зависят от твоего проекта — замени на реальные.
-# from sitepulse.services.websites import WebsitesService
-# from sitepulse.exceptions import WebsiteNotFoundError
-
-app = typer.Typer(help="Редактирование сайта по ID.")
-console = Console()
+app = typer.Typer()
 
 
 @app.command()
 def update_site(
-    service_container: IServicesContainer,
-    website_id: int = typer.Argument(..., help="ID сайта"),
-    name: str | None = typer.Option(None, "--name", "-n", help="Новое имя"),
-    url: str | None = typer.Option(None, "--url", "-u", help="Новый URL"),
-    description: str | None = typer.Option(None, "--description", "-d", help="Новое описание"),
-    favicon_url: str | None = typer.Option(None, "--favicon-url", "-f", help="Новый URL фавиконки"),
+    website_id: Annotated[int, typer.Argument(help="ID сайта")],
+    name: Annotated[str | None, typer.Option("--name", "-n", help="Новое имя")] = None,
+    url: Annotated[str | None, typer.Option("--url", "-u", help="Новый URL")] = None,
+    description: Annotated[str | None, typer.Option("--description", "-d")] = None,
+    favicon_url: Annotated[str | None, typer.Option("--favicon-url", "-f")] = None,
 ) -> None:
-    """Обновить данные сайта по его ID."""
-
-    # Собираем только переданные поля
-    payload: dict[str, str] = {}
-    if name is not None:
-        payload["name"] = name
-    if url is not None:
-        payload["url"] = url
-    if description is not None:
-        payload["description"] = description
-    if favicon_url is not None:
-        payload["favicon_url"] = favicon_url
-
+    """Обновить данные сайта по ID."""
+    fields = {
+        "name": name,
+        "url": url,
+        "description": description,
+        "favicon_url": favicon_url,
+    }
+    payload = {field: value for field, value in fields.items() if value is not None}
     if not payload:
-        console.print("[red]❌ Не указаны поля для обновления.[/red]")
-        raise typer.Exit(code=1)
+        typer.echo("Не указаны поля для обновления.", err=True)
+        raise typer.Exit(1)
 
-    updated = WebsiteUpdate.model_validate(payload)
+    try:
+        data = WebsiteUpdate.model_validate(payload)
+    except ValidationError as error:
+        raise typer.BadParameter(str(error)) from error
 
-    if asyncio.run(service_container.websites.update(website_id=website_id, data=updated)):
-        console.print(f"[green]✅ Сайт {website_id} успешно обновлён.[/green]")
-    else:
-        console.print(f"[red]❌ Сайт с ID {website_id} не найден.[/red]")
-        raise typer.Exit(code=1)
+    async def update(services: IServicesContainer) -> WebsiteDTO | None:
+        return await services.websites.update(website_id=website_id, data=data)
+
+    try:
+        website = run_with_services(update)
+    except WebsiteAlreadyExistsError:
+        typer.echo("Сайт с таким адресом уже существует.", err=True)
+        raise typer.Exit(1) from None
+
+    if website is None:
+        typer.echo(f"Сайт с ID {website_id} не найден.", err=True)
+        raise typer.Exit(1)
+
+    typer.echo(f"Сайт {website_id} успешно обновлён.")
