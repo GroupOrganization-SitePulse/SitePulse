@@ -1,17 +1,17 @@
 from typing import Annotated
 
 import typer
-from pydantic import ValidationError
 
 from sitepulse.cli.context import run_with_services
+from sitepulse.cli.error_handlers import handle_errors
 from sitepulse.core.interfaces.services import IServicesContainer
-from sitepulse.modules.websites.exceptions import WebsiteAlreadyExistsError
 from sitepulse.modules.websites.schemas import WebsiteCreate, WebsiteDTO
 
 app = typer.Typer()
 
 
 @app.command()
+@handle_errors
 def add(
     name: Annotated[str, typer.Option("--name", "-n", help="Название сайта")],
     url: Annotated[str, typer.Option("--url", "-u", help="Адрес сайта")],
@@ -19,25 +19,18 @@ def add(
     favicon_url: Annotated[str | None, typer.Option("--favicon-url", "-f")] = None,
 ) -> None:
     """Добавить сайт."""
-    try:
-        data = WebsiteCreate.model_validate(
-            {
-                "name": name,
-                "url": url,
-                "description": description,
-                "favicon_url": favicon_url,
-            }
-        )
-    except ValidationError as error:
-        raise typer.BadParameter(str(error)) from error
+    data = WebsiteCreate.model_validate(
+        {
+            "name": name,
+            "url": url,
+            "description": description,
+            "favicon_url": favicon_url,
+        }
+    )
 
     async def create(services: IServicesContainer) -> WebsiteDTO:
         return await services.websites.create(data)
 
-    try:
-        website = run_with_services(create)
-    except WebsiteAlreadyExistsError:
-        typer.echo("Сайт с таким адресом уже существует.", err=True)
-        raise typer.Exit(1) from None
+    website = run_with_services(create)
 
     typer.echo(f"Сайт {website.name} добавлен (ID {website.id}).")
