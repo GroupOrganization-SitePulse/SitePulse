@@ -12,7 +12,7 @@ app = typer.Typer()
 
 
 @app.command()
-def update_site(
+def update(
     website_id: Annotated[int, typer.Argument(help="ID сайта")],
     name: Annotated[str | None, typer.Option("--name", "-n", help="Новое имя")] = None,
     url: Annotated[str | None, typer.Option("--url", "-u", help="Новый URL")] = None,

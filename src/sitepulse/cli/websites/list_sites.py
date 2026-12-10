@@ -10,7 +10,7 @@ app = typer.Typer()
 
 
 @app.command()
-def list_sites(
+def show(
     limit: Annotated[int, typer.Option(min=1, help="Сколько сайтов показать")] = 20,
     offset: Annotated[int, typer.Option(min=0, help="Сколько сайтов пропустить")] = 0,
 ) -> None:
