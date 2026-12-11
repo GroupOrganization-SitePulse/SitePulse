@@ -204,8 +204,8 @@
         {% endif %}
 
         <div class="pagination">
-            {% if offset > 0 %}
-                <a class="page-link" href="?limit={{ limit }}&offset={{ offset - limit }}">← Назад</a>
+            {% if previous_offset is not none %}
+                <a class="page-link" href="?limit={{ limit }}&offset={{ previous_offset }}">← Назад</a>
             {% endif %}
             {% if has_more %}
                 <a class="page-link" href="?limit={{ limit }}&offset={{ offset + limit }}">Вперёд →</a>
