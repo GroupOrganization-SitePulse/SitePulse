@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
@@ -13,43 +13,33 @@ templates = Jinja2Templates(
 )
 
 
-@router.get("/", response_class=HTMLResponse, name="website_list")
-async def website_list(
+@router.get("/websites/{website_id}", response_class=HTMLResponse, name="website_detail")
+async def website_detail(
     request: Request,
+    website_id: int,
     services: ServicesContainerDep,
-    limit: Annotated[int, Query(ge=1, le=100)] = 10,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> HTMLResponse:
-    """Render the homepage with a paginated list of websites."""
-    websites_with_lookahead = await services.websites.get_all(
-        limit=limit + 1,
-        offset=offset,
-    )
-    has_next_page = len(websites_with_lookahead) > limit
-    websites = websites_with_lookahead[:limit]
+    website = await services.websites.get_by_id(website_id)
+    if website is None:
+        raise HTTPException(status_code=404, detail="Сайт не найден")
 
-    page_url = request.url_for("website_list")
-    previous_page_url = page_url.include_query_params(
+    comments = await services.comments.get_all_by_website_id(
+        website_id=website_id,
         limit=limit,
-        offset=max(0, offset - limit),
-    )
-    next_page_url = page_url.include_query_params(
-        limit=limit,
-        offset=offset + limit,
+        offset=offset,
     )
 
     return templates.TemplateResponse(
         request=request,
-        name="websites/index.html",
+        name="websites/detail.html",
         context={
-            "websites": websites,
+            "website": website,
+            "comments": comments,
             "limit": limit,
             "offset": offset,
-            "has_previous_page": offset > 0,
-            "has_next_page": has_next_page,
-            "first_item": offset + 1 if websites else 0,
-            "last_item": offset + len(websites),
-            "previous_page_url": previous_page_url,
-            "next_page_url": next_page_url,
+            "has_more": len(comments) == limit,
+            "message": None if comments else "Комментариев пока нет",
         },
     )
