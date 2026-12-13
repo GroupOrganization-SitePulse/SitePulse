@@ -205,10 +205,10 @@
 
         <div class="pagination">
             {% if previous_offset is not none %}
-                <a class="page-link" href="?limit={{ limit }}&offset={{ previous_offset }}">← Назад</a>
+                <a class="page-link" href="?{{ request.url.include_query_params(limit=limit, offset=previous_offset).query }}">← Назад</a>
             {% endif %}
             {% if has_more %}
-                <a class="page-link" href="?limit={{ limit }}&offset={{ offset + limit }}">Вперёд →</a>
+                <a class="page-link" href="?{{ request.url.include_query_params(limit=limit, offset=offset + limit).query }}">Вперёд →</a>
             {% endif %}
         </div>
         <section id="complaints" aria-labelledby="complaints-heading">
@@ -230,6 +230,19 @@
             {% else %}
                 <div class="empty-state">Жалоб пока нет</div>
             {% endfor %}
+
+            {% if previous_complaints_offset is not none or next_complaints_offset is not none %}
+                <nav class="pagination" aria-label="Страницы жалоб">
+                    {% if previous_complaints_offset is not none %}
+                        <a class="page-link"
+                           href="?{{ request.url.include_query_params(complaints_limit=complaints_limit, complaints_offset=previous_complaints_offset).query }}#complaints">← Назад</a>
+                    {% endif %}
+                    {% if next_complaints_offset is not none %}
+                        <a class="page-link"
+                           href="?{{ request.url.include_query_params(complaints_limit=complaints_limit, complaints_offset=next_complaints_offset).query }}#complaints">Вперёд →</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
         </section>
     </main>
 </body>

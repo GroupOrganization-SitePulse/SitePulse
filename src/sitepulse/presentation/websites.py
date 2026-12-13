@@ -80,6 +80,8 @@ async def website_detail(
     services: ServicesContainerDep,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
+    complaints_limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    complaints_offset: Annotated[int, Query(ge=0)] = 0,
 ) -> HTMLResponse:
     """Render a website page with its comments and complaints."""
 
@@ -100,11 +102,14 @@ async def website_detail(
     has_more = len(comments_with_lookahead) > limit
     comments = comments_with_lookahead[:limit]
 
-    complaints = await services.complaints.get_all_by_website_id(
+    complaints_with_lookahead = await services.complaints.get_all_by_website_id(
         website_id=website_id,
-        limit=20,
-        offset=0,
+        limit=complaints_limit + 1,
+        offset=complaints_offset,
     )
+
+    complaints = complaints_with_lookahead[:complaints_limit]
+    has_more_complaints = len(complaints_with_lookahead) > complaints_limit
 
     return templates.TemplateResponse(
         request=request,
@@ -119,5 +124,12 @@ async def website_detail(
             "message": None if comments else "Комментариев пока нет",
             "complaints": complaints,
             "complaint_category_labels": COMPLAINT_CATEGORY_LABELS,
+            "complaints_limit": complaints_limit,
+            "previous_complaints_offset": (
+                max(0, complaints_offset - complaints_limit) if complaints_offset else None
+            ),
+            "next_complaints_offset": (
+                complaints_offset + complaints_limit if has_more_complaints else None
+            ),
         },
     )
