@@ -22,7 +22,7 @@ async def services_context() -> AsyncGenerator[IServicesContainer]:
 
     try:
         async with session_manager.session() as session:
-            yield ServicesContainer(session)
+            yield ServicesContainer(session, settings.security.password_hasher)
     finally:
         await session_manager.shutdown()
 

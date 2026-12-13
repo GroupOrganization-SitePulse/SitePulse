@@ -28,7 +28,7 @@ async def get_services_container(
     )
 
     async with session_manager.session() as session:
-        yield ServicesContainer(session)
+        yield ServicesContainer(session, settings.security.password_hasher)
 
 
 ServicesContainerDep = Annotated[
