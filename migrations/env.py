@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from sitepulse.core.config import load_settings
 from sitepulse.infrastructure.database.base_model import BaseORM
+from sitepulse.infrastructure.database.models import *
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
