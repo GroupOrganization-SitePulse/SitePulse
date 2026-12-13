@@ -1,21 +1,19 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Annotated, cast
+from typing import Annotated, cast
 from uuid import UUID
 
-from sqlalchemy import UUID as SqlalchemyUUID
+from sqlalchemy import UUID as SQLALCHEMY_UUID
 from sqlalchemy import ForeignKey, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from sitepulse.infrastructure.database.base_model import BaseORM
-
-if TYPE_CHECKING:
-    from sitepulse.modules.websites.models import WebsiteORM  # noqa: TC004
+from sitepulse.modules.websites.models import WebsiteORM
 
 IntPK = Annotated[int, mapped_column(primary_key=True)]
 LongText = Annotated[str, mapped_column(Text)]
 WebsiteId = Annotated[int, mapped_column(ForeignKey("websites.id", ondelete="CASCADE"))]
-AuthorId = Annotated[UUID, mapped_column(SqlalchemyUUID(as_uuid=True))]
+AuthorId = Annotated[UUID, mapped_column(SQLALCHEMY_UUID(as_uuid=True))]
 
 
 class CommentORM(BaseORM):
@@ -27,5 +25,5 @@ class CommentORM(BaseORM):
     content: Mapped[LongText]
     website: Mapped[WebsiteORM] = cast(
         Mapped[WebsiteORM],
-        relationship(back_populates="comments"),
+        relationship(),
     )

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Annotated, cast
+from typing import Annotated, cast
 from uuid import UUID
 
 from sqlalchemy import Enum, ForeignKey, String, Uuid
@@ -8,9 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from sitepulse.infrastructure.database.base_model import BaseORM
 from sitepulse.modules.complaints.enums import ComplaintCategory
-
-if TYPE_CHECKING:
-    from sitepulse.modules.websites.models import WebsiteORM  # noqa: TC004
+from sitepulse.modules.websites.models import WebsiteORM
 
 IntPK = Annotated[int, mapped_column(primary_key=True)]
 WebsiteId = Annotated[int, mapped_column(ForeignKey("websites.id"))]
