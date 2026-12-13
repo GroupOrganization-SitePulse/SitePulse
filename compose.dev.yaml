@@ -14,3 +14,7 @@ services:
       - --reload
     volumes:
       - ./src:/app/src
+
+  migrations:
+    volumes:
+      - ./migrations/versions:/app/migrations/versions
