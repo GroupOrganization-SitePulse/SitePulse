@@ -1,7 +1,8 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel
 
 from sitepulse.modules.complaints.enums import ComplaintCategory
+from sitepulse.modules.complaints.exceptions import ComplaintWebsiteNotFoundError
 from sitepulse.modules.complaints.schemas import ComplaintCreate, ComplaintDTO
 from sitepulse.presentation.dependencies import GuestIdDep, ServicesContainerDep
 
@@ -26,5 +27,11 @@ async def create_complaint(
         category=body.category,
         content=body.content,
     )
-
-    return await services.complaints.create(data)
+    try:
+        result = await services.complaints.create(data)
+    except ComplaintWebsiteNotFoundError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Website not found",
+        ) from error
+    return result

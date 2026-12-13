@@ -1,6 +1,7 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel
 
+from sitepulse.modules.comments.exceptions import CommentWebsiteNotFoundError
 from sitepulse.modules.comments.schemas import CommentCreate, CommentDTO
 from sitepulse.presentation.dependencies import GuestIdDep, ServicesContainerDep
 
@@ -24,4 +25,12 @@ async def create_comment(
         content=body.content,
     )
 
-    return await services.comments.create(data)
+    try:
+        result = await services.comments.create(data)
+    except CommentWebsiteNotFoundError as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Website not found",
+        ) from error
+
+    return result
