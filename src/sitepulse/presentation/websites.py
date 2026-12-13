@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
+from sitepulse.modules.complaints.enums import ComplaintCategory
 from sitepulse.presentation.dependencies import ServicesContainerDep
 
 router = APIRouter(tags=["websites"])
@@ -12,6 +13,15 @@ router = APIRouter(tags=["websites"])
 templates = Jinja2Templates(
     directory=Path(__file__).parent / "templates",
 )
+
+COMPLAINT_CATEGORY_LABELS = {
+    ComplaintCategory.TECHNICAL_ISSUE: "Техническая проблема",
+    ComplaintCategory.FRAUD: "Мошенничество",
+    ComplaintCategory.SCAM: "Обман",
+    ComplaintCategory.INAPPROPRIATE_CONTENT: "Неприемлемый контент",
+    ComplaintCategory.SECURITY_ISSUE: "Проблема безопасности",
+    ComplaintCategory.OTHER: "Другое",
+}
 
 
 @router.get("/", response_class=HTMLResponse, name="website_list")
@@ -71,7 +81,7 @@ async def website_detail(
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> HTMLResponse:
-    """Render a website page with its comments."""
+    """Render a website page with its comments and complaints."""
 
     website = await services.websites.get_by_id(website_id)
 
@@ -90,6 +100,12 @@ async def website_detail(
     has_more = len(comments_with_lookahead) > limit
     comments = comments_with_lookahead[:limit]
 
+    complaints = await services.complaints.get_all_by_website_id(
+        website_id=website_id,
+        limit=20,
+        offset=0,
+    )
+
     return templates.TemplateResponse(
         request=request,
         name="websites/detail.html",
@@ -101,5 +117,7 @@ async def website_detail(
             "previous_offset": max(0, offset - limit) if offset > 0 else None,
             "has_more": has_more,
             "message": None if comments else "Комментариев пока нет",
+            "complaints": complaints,
+            "complaint_category_labels": COMPLAINT_CATEGORY_LABELS,
         },
     )

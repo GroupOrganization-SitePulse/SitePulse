@@ -211,6 +211,26 @@
                 <a class="page-link" href="?limit={{ limit }}&offset={{ offset + limit }}">Вперёд →</a>
             {% endif %}
         </div>
+        <section id="complaints" aria-labelledby="complaints-heading">
+            <div class="section-heading">
+                <h2 id="complaints-heading">Жалобы</h2>
+            </div>
+
+            {% for complaint in complaints %}
+                <article class="comment-card">
+                    <strong>{{ complaint_category_labels[complaint.category] }}</strong>
+                    <div>{{ complaint.content }}</div>
+                    <div class="comment-meta">
+                        Автор: {{ complaint.author_id }} ·
+                        <time datetime="{{ complaint.created_at.isoformat() }}">
+                            {{ complaint.created_at.strftime('%d.%m.%Y %H:%M') }}
+                        </time>
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty-state">Жалоб пока нет</div>
+            {% endfor %}
+        </section>
     </main>
 </body>
 </html>
